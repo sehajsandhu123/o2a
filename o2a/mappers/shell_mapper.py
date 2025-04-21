@@ -25,7 +25,7 @@ from o2a.o2a_libs.src.o2a_lib.property_utils import PropertySet
 from o2a.utils.xml_utils import get_tag_el_text, get_tags_el_array_from_text, find_nodes_by_tag
 from o2a.o2a_libs.src.o2a_lib import el_parser
 from o2a.utils.el_utils import normalize_path
-
+from o2a.utils.env_var_extractor import extract_env_var_values_from_action_node
 
 TAG_RESOURCE = "resource-manager"
 TAG_NAME = "name-node"
@@ -64,6 +64,7 @@ class ShellMapper(ActionMapper):
         
         # Parse file nodes
         self.hdfs_files = self._parse_file_nodes()
+        self.new_env_vars = extract_env_var_values_from_action_node(self.oozie_node)
 
     def _parse_file_nodes(self) -> List[Dict[str, str]]:
         """
@@ -111,7 +112,8 @@ class ShellMapper(ActionMapper):
                 pig_command=self.pig_command,
                 action_node_properties=self.props.action_node_properties,
                 action_node_path=self.props.action_node_path,
-                hdfs_files=self.hdfs_files
+                hdfs_files=self.hdfs_files,
+                new_env_vars=self.new_env_vars,
             ),
         )
         tasks = [action_task]

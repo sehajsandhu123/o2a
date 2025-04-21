@@ -29,5 +29,8 @@
     # Execute the shell command
     {{ pig_command }}
     """,
+    {% if new_env_vars %}env={{ new_env_vars | to_python }},
+    append_env=True,
+    {% endif %}
     params={{ props_macro.props(action_node_properties=action_node_properties, action_node_path=action_node_path) }},
 )
