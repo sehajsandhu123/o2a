@@ -26,6 +26,7 @@ from o2a.o2a_libs.src.o2a_lib.property_utils import PropertySet
 
 class TestShellMapper(unittest.TestCase):
     def setUp(self):
+        self.maxDiff = None  # Allow full diff output
         # language=XML
         shell_node_str = """
 <shell>
@@ -61,7 +62,7 @@ class TestShellMapper(unittest.TestCase):
         self.assertEqual(self.shell_node, mapper.oozie_node)
         self.assertEqual("localhost:8032", mapper.resource_manager)
         self.assertEqual("hdfs://localhost:8020", mapper.name_node)
-        self.assertEqual("{{queueName}}", mapper.props.action_node_properties["mapred.job.queue.name"])
+        self.assertEqual("{{ params.get('queueName') }}", mapper.props.action_node_properties["mapred.job.queue.name"])
         self.assertEqual("echo arg1 arg2", mapper.bash_command)
 
     def test_create_mapper_jinja(self):
@@ -82,9 +83,9 @@ class TestShellMapper(unittest.TestCase):
         # make sure everything is getting initialized correctly
         self.assertEqual("test_id", mapper.name)
         self.assertEqual(self.shell_node, mapper.oozie_node)
-        self.assertEqual("{{resourceManager}}", mapper.resource_manager)
-        self.assertEqual("{{nameNode}}", mapper.name_node)
-        self.assertEqual("{{queueName}}", mapper.props.action_node_properties["mapred.job.queue.name"])
+        self.assertEqual("{{ params.get('resourceManager') }}", mapper.resource_manager)
+        self.assertEqual("{{ params.get('nameNode') }}", mapper.name_node)
+        self.assertEqual("{{ params.get('queueName') }}", mapper.props.action_node_properties["mapred.job.queue.name"])
         self.assertEqual("echo arg1 arg2", mapper.bash_command)
 
     def test_to_tasks_and_relations(self):
@@ -101,8 +102,8 @@ class TestShellMapper(unittest.TestCase):
                     template_name="prepare.tpl",
                     trigger_rule="one_success",
                     template_params={
-                        "delete": "/examples/output-data/demo/pig-node /examples/output-data/demo/pig-node2",
-                        "mkdir": "/examples/input-data/demo/pig-node /examples/input-data/demo/pig-node2",
+                        "delete": "{{ params.get('nameNode') }}/examples/output-data/demo/pig-node {{ params.get('nameNode') }}/examples/output-data/demo/pig-node2",
+                        "mkdir": "{{ params.get('nameNode') }}/examples/input-data/demo/pig-node {{ params.get('nameNode') }}/examples/input-data/demo/pig-node2",
                     },
                 ),
                 Task(
@@ -112,9 +113,11 @@ class TestShellMapper(unittest.TestCase):
                     template_params={
                         "pig_command": "sh echo arg1 arg2",
                         "action_node_properties": {
-                            "mapred.job.queue.name": "{{queueName}}",
+                            "mapred.job.queue.name": "{{ params.get('queueName') }}",
                             "mapred.map.output.compress": "false",
                         },
+                        'action_node_path': '',
+                        'hdfs_files': []
                     },
                 ),
             ],
@@ -134,6 +137,6 @@ class TestShellMapper(unittest.TestCase):
             oozie_node=self.shell_node,
             name="test_id",
             dag_name="DAG_NAME_B",
-            props=PropertySet(job_properties=job_properties, config=config),
+            props=PropertySet(job_properties=job_properties, config="CONFIG"),
             input_directory_path="/tmp/input-directory-path/",
         )
