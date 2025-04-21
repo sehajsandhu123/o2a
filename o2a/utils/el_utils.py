@@ -108,6 +108,7 @@ def _resolve_name_node(translation: str, props: PropertySet) -> Tuple[Optional[s
     Check if props include nameNode, nameNode1 or nameNode2 value.
     """
     merged = props.merged
+    logging.debug(f"The merged properties are: {merged}")
     for key in ["nameNode", "nameNode1", "nameNode2", "dataNode", "tmpLocation"]:
     #Add the variables that resolve to an hdfs location "${tmpLocation}"
         start_str = "{{" + ' params.get(\'' + key + '\') ' + "}}"
@@ -120,7 +121,7 @@ def _resolve_name_node(translation: str, props: PropertySet) -> Tuple[Optional[s
     return None, 0
 
 
-def normalize_path(url: str, props: PropertySet, allow_no_schema=False, translated=False) -> str:
+def normalize_path(url: str, props: PropertySet, allow_no_schema=True, translated=False) -> str:
     """
     Transforms url by replacing EL-expression with equivalent jinja templates
     and returns only the path part of the url. If schema validation is
@@ -132,7 +133,7 @@ def normalize_path(url: str, props: PropertySet, allow_no_schema=False, translat
     In this case to validate url schema props should contain `nameNode` value.
     """
     url_with_var = url if translated else el_parser.translate(url)
-
+    logging.debug(f"The url_with_var is: {url_with_var}")
     name_node, shift = _resolve_name_node(url_with_var, props)
     if name_node:
         url_parts = urlparse(name_node)

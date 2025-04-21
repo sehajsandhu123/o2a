@@ -79,6 +79,11 @@ class WorkflowXmlParser:
         mapper.on_parse_node()
 
         logging.info(f"Parsed {mapper.name} as Kill Node.")
+        oozie_doc = "https://oozie.apache.org/docs/5.2.0/WorkflowFunctionalSpec.html#a3.1.3_Kill_Control_Node"
+        o2a_doc = "https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/97" 
+        logging.warning(f"The Kill Node might have custom log message specified. This is not implemented")
+        logging.warning(f"See {oozie_doc} for more information about the Kill Node.")
+        logging.warning(f"See {o2a_doc} for more information about this issue.")
         self.workflow.nodes[kill_node.attrib["name"]] = oozie_control_node
 
     def parse_end_node(self, end_node):
@@ -271,6 +276,27 @@ class WorkflowXmlParser:
         logging.info(f"Parsed {mapper.name} as Start Node.")
         self.workflow.nodes[start_name] = oozie_control_node
 
+    def parse_global_config_node(self, kill_node: ET.Element):
+        """
+        When a workflow node reaches the `global-config` node, it loads the global configuration.
+        A workflow definition may only have one global-config node.
+        """
+        raise NotImplementedError("\033[91m Global config node is not implemented, this is a known issue https://github.com/GoogleCloudPlatform/oozie-to-airflow?tab=readme-ov-file#not-all-global-configuration-methods-are-supported \033[0m")
+
+    def parse_credential_config_node(self, kill_node: ET.Element):
+        """
+        When a workflow node reaches the `credential-config` node, it loads the credential configuration.
+        A workflow definition may only have one credential-config node.
+        """
+        raise NotImplementedError("\033[91m Credential config node is not implemented, this is a known issue https://github.com/GoogleCloudPlatform/oozie-to-airflow?tab=readme-ov-file#not-all-global-configuration-methods-are-supported \033[0m")
+        
+    def parse_parameter_config_node(self, kill_node: ET.Element):
+        """
+        When a workflow node reaches the `parameter-config` node, it loads the parameter configuration.
+        A workflow definition may only have one parameter-config node.
+        """
+        raise NotImplementedError("\033[91m Parameter config node is not implemented, this is a known issue https://github.com/GoogleCloudPlatform/oozie-to-airflow?tab=readme-ov-file#not-all-global-configuration-methods-are-supported \033[0m")
+        
     def parse_node(self, root, node):
         """
         Given a node, determines its tag, and then passes it to the correct
@@ -293,6 +319,12 @@ class WorkflowXmlParser:
             self.parse_join_node(node)
         elif "decision" in node.tag:
             self.parse_decision_node(node)
+        elif "global" in node.tag:
+            self.parse_global_config_node(node)
+        elif "credential" in node.tag:
+            self.parse_credential_config_node(node)
+        elif "parameter" in node.tag:
+            self.parse_parameter_config_node(node)
 
     def parse_workflow(self):
         """Parses workflow replacing invalid characters in the names of the nodes"""

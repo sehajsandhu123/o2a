@@ -200,7 +200,6 @@ def extract_properties_from_job_xml_nodes(xml_file_path):
         for prop in config_node.findall("property"):
             name = prop.find("name").text if prop.find("name") is not None else None
             value = prop.find("value").text if prop.find("value") is not None else None
-            print(f"name_node: {name}, value_node: {value}")
             
             if name:
                 properties_dict[name] = value

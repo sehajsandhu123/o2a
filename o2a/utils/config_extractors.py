@@ -18,6 +18,7 @@ import os
 from os import path
 from typing import Dict, List
 import xml.etree.ElementTree as ET
+import logging
 
 from o2a.converter.constants import HDFS_FOLDER
 from o2a.converter.exceptions import ParseException
@@ -39,20 +40,22 @@ def extract_properties_from_configuration_node(config_node: ET.Element) -> Dict[
 
         # Check if name_node and value_node exist
         if name_node is None or value_node is None:
-            print('Element "property" should have direct children elements: name, value. One of them does not exist. Skipping this property.')
+            logging.warning('Element "property" should have direct children elements: name, value. One of them does not exist. Skipping this property.')
             continue  # Skip this property if either name or value is missing
 
         name = name_node.text
         value = value_node.text
 
-        # Print debug information
-        print(f"name_node: {name}, value_node: {value}")
+        # Log debug information
+        logging.debug(f"name_node: {name}, value_node: {value}")
 
         # Only add to properties_dict if name and value are not None or empty
         if name and value:
             properties_dict[name] = el_parser.translate(value)
         else:
-            print(f"Skipping property with name: {name} and value: {value} because one of them is empty.")
+            logging.warning(f"Skipping property with name: {name} and value: {value} because one of them is empty.")
+
+
 
     return properties_dict
 
@@ -63,7 +66,7 @@ def extract_properties_from_job_xml_nodes(job_xml_nodes: List[ET.Element], input
 
     for xml_file in job_xml_nodes:
         file_name = xml_file.text
-        print(f"file_name: {file_name}")
+        logging.info(f"file_name: {file_name}")
         if not file_name:
             raise ParseException(
                 'Element "job-xml" should have content, however its value is empty. Make sure the element '
@@ -73,7 +76,7 @@ def extract_properties_from_job_xml_nodes(job_xml_nodes: List[ET.Element], input
         if file_path.startswith("hdfs://"):
             # Use hdfs dfs -get to fetch the file locally
             local_tmp_file = "/tmp/job_xml_tmp.xml"
-            os.system(f"rm -rf {file_path} && hdfs dfs -get {file_path} {local_tmp_file}")
+            os.system(f"rm -rf {local_tmp_file} && hdfs dfs -get {file_path} {local_tmp_file}")
             file_path = local_tmp_file
         
         config_tree = ET.parse(file_path)
