@@ -81,9 +81,7 @@ class WorkflowXmlParser:
         logging.info(f"Parsed {mapper.name} as Kill Node.")
         oozie_doc = "https://oozie.apache.org/docs/5.2.0/WorkflowFunctionalSpec.html#a3.1.3_Kill_Control_Node"
         o2a_doc = "https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/97" 
-        logging.warning(f"The Kill Node might have custom log message specified. This is not implemented")
-        logging.warning(f"See {oozie_doc} for more information about the Kill Node.")
-        logging.warning(f"See {o2a_doc} for more information about this issue.")
+        logging.warning(f"The Kill Node might have custom log message specified. This is not implemented, \n See {oozie_doc} for more information about the Kill Node. \n See {o2a_doc} for more information about this issue ")
         self.workflow.nodes[kill_node.attrib["name"]] = oozie_control_node
 
     def parse_end_node(self, end_node):

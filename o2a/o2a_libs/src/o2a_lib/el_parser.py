@@ -395,13 +395,10 @@ def _convert_variables_to_params_get(translation: str) -> str:
         # Check if this appears to be a function call or complex expression
         var_name = match.group(1)
         suffix = match.group(2)
-        print(suffix)
-        print(var_name)
-        print(match.group(0))
+
         # If this might be a function call or has complex expressions, don't modify it
         if '(' in suffix or ')' in suffix or '+' in suffix or '-' in suffix or '*' in suffix or '/' in suffix:
             return match.group(0)
-        print('volia' + f"{{{{ params.get('{var_name}{suffix}') }}}}")
         # If it's a simple variable, wrap it with params.get()
         return f"{{{{ params.get('{var_name}{suffix}') }}}}"
     
