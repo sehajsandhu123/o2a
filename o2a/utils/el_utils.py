@@ -81,6 +81,15 @@ def _evaluate_properties_line(line: str, known_values: dict, props: PropertySet)
     values from passed property set.
     """
     key, value = line.split("=", 1)
+        
+    # Check if the key matches the regex and log an error
+    if re.match(r"oozie\.wf\.workflow\.notification\.proxy", key):
+        logging.error(
+            f"'{key}' is not a supported property. \n "
+        )
+        raise NotImplementedError("\033[91m Refer to https://github.com/GoogleCloudPlatform/oozie-to-airflow/tree/main?tab=readme-ov-file#notification-proxy-is-not-supported for more info \033[0m")
+ 
+
     translation = el_parser.translate(value)
 
     tmp = deepcopy(known_values)
