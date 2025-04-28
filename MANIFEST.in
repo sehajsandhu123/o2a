@@ -1,3 +1,4 @@
+include requirements.txt
 include bin/o2a
 include bin/o2a-validate-workflows
 include o2a/schema/*.xsd
