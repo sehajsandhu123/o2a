@@ -23,16 +23,16 @@ with open("README.md") as fh:
 with open("requirements.txt") as f:
     REQUIREMENTS = f.read().splitlines()
 
+
 setup(
     name=NAME,
     version="2.0.1",
-    author="Jarek Potiuk, Szymon Przedwojski, Kamil Breguła, Feng Lu, Cameron Moberg",
-    author_email="jarek.potiuk@polidea.com, szymon.przedwojski@polidea.com, "
-    "kamil.bregula@polidea.com, fenglu@google.com, cjmoberg@google.com",
+    author="sehaj_@acceldata.io,Jarek Potiuk, Szymon Przedwojski, Kamil Breguła, Feng Lu, Cameron Moberg",
+    author_email="sehaj@acceldata.io," "jarek.potiuk@polidea.com, szymon.przedwojski@polidea.com, kamil.bregula@polidea.com, fenglu@google.com, cjmoberg@google.com", 
     description="Oozie To Airflow migration tool",
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/markdown",
-    url="https://github.com/GoogleCloudPlatform/oozie-to-airflow",
+    url="https://github.com/acceldata-io/o2a",
     include_package_data=True,
     setup_requires=["pytest-runner"],
     install_requires=REQUIREMENTS,
@@ -43,6 +43,7 @@ setup(
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
         "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
     ],
