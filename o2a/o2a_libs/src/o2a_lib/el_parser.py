@@ -25,7 +25,7 @@ import re
 
 from lark import Lark, Tree, Token
 
-from .functions import evaluate_function
+from .functions import evaluate_function, FUNCTION_MAP
 
 
 EL_CONSTANTS = {"KB": "1024", "MB": "1024 ** 2", "GB": "1024 ** 3", "TB": "1024 ** 4", "PB": "1024 ** 5"}
@@ -383,24 +383,31 @@ def translate(expression: str, functions_module: str = "functions", quote: bool 
     if quote:
         return "'" + translation + "'"
     return translation
+
 def _convert_variables_to_params_get(translation: str) -> str:
     """
     Convert simple variable references like {{variable}} to {{params.get('variable')}}
-    Skips function calls and complex expressions.
+    Skips function calls, complex expressions, and known function map keys/values.
     """
-    # This regex finds variable patterns inside {{ }} that don't have dots, parens, etc.
-    pattern = r'{{([a-zA-Z_][a-zA-Z0-9_\.]*)(?!\(|}})([^}]*)}}'
-    
+    from o2a_lib.functions import FUNCTION_MAP
+
+    # Build a set of all values in FUNCTION_MAP that are strings and look like variable names
+    function_map_values = set(
+        v for v in FUNCTION_MAP.values()
+        if isinstance(v, str) and re.match(r'^[a-zA-Z_][a-zA-Z0-9_\.]*$', v)
+    )
+
+    # This regex finds variable patterns inside {{ }} that don't have parens, etc.
+    pattern = r'{{\s*([a-zA-Z_][a-zA-Z0-9_\.]*)\s*}}'
+
     def replace_match(match):
-        # Check if this appears to be a function call or complex expression
         var_name = match.group(1)
-        suffix = match.group(2)
 
-        # If this might be a function call or has complex expressions, don't modify it
-        if '(' in suffix or ')' in suffix or '+' in suffix or '-' in suffix or '*' in suffix or '/' in suffix:
+        # If this is a key or value in FUNCTION_MAP, don't modify it
+        if var_name in FUNCTION_MAP or var_name in function_map_values:
             return match.group(0)
-        # If it's a simple variable, wrap it with params.get()
-        return f"{{{{ params.get('{var_name}{suffix}') }}}}"
-    
-    return re.sub(pattern, replace_match, translation)
 
+        # Otherwise, wrap with params.get()
+        return f"{{{{ params.get('{var_name}') }}}}"
+
+    return re.sub(pattern, replace_match, translation)
