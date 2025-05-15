@@ -40,7 +40,7 @@ If you want to contribute to the project, please take a look at [CONTRIBUTING.md
   - [Running the conversion](#running-the-conversion)
   - [Structure of the application folder](#structure-of-the-application-folder)
   - [The o2a libraries](#the-o2a-libraries)
-  - [Bulk workflow conversion]
+  - [Bulk workflow conversion](#Bulk-workflow-conversion)
 - [Supported Oozie features](#supported-oozie-features)
   - [Control nodes](#control-nodes)
   - [EL Functions](#el-functions)
