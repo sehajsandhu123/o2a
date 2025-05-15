@@ -40,6 +40,7 @@ If you want to contribute to the project, please take a look at [CONTRIBUTING.md
   - [Running the conversion](#running-the-conversion)
   - [Structure of the application folder](#structure-of-the-application-folder)
   - [The o2a libraries](#the-o2a-libraries)
+  - [Bulk workflow conversion]
 - [Supported Oozie features](#supported-oozie-features)
   - [Control nodes](#control-nodes)
   - [EL Functions](#el-functions)
@@ -105,7 +106,14 @@ Note that you need Python >= 3.8 to run the converter.
 
 ## Installing from PyPi
 
-You can install `o2a` from PyPi via `pip install o2a`. After installation, the
+You can install `o2a` from PyPi via `pip install o2a-acceldata`.
+```
+source /usr/odp/3.2.3.3-3/airflow/bin/activate
+pip install o2a-acceldata
+pip install o2a-lib-acceldata
+pip install --upgrade wrapt
+```
+ After installation, the
 [o2a](bin/o2a) and [o2a-validate-workflows](bin/o2a-validate-workflows) should be available on your path.
 
 ## Installing from sources
@@ -118,11 +126,11 @@ for example).
 
 2. Install Oozie-to-Airflow - you have 2 options to do so:
 
-    1. automatically: install `o2a` from local folder using `pip install -e .`
+    1. automatically: install o2a from local folder using `pip install -e .` 
 
         This will take care about, among others, adding the [bin](bin) subdirectory to the PATH.
 
-    2. more manually:
+    3. more manually:
 
         1. While in your virtualenv, you can install all the requirements via `pip install -r requirements.txt`.
 
@@ -155,12 +163,13 @@ Example:
 This is the full usage guide, available by running `o2a -h`
 
 ```
-usage: o2a [-h] -i INPUT_DIRECTORY_PATH -o OUTPUT_DIRECTORY_PATH [-n DAG_NAME]
-           [-u USER] [-s START_DAYS_AGO] [-v SCHEDULE_INTERVAL] [-d]
+(airflow) [root@airflowdemonode01 o2a]# ./bin/o2a -help
+
+usage: o2a [-h] -i INPUT_DIRECTORY_PATH -o OUTPUT_DIRECTORY_PATH [-n DAG_NAME] [-u USER] [-s START_DAYS_AGO] [-x SCHEMA_VERSION] [-skv SKIP_VALIDATION]
+           [-v SCHEDULE_INTERVAL] [-d]
 
 Convert Apache Oozie workflows to Apache Airflow workflows.
-
-optional arguments:
+options:
   -h, --help            show this help message and exit
   -i INPUT_DIRECTORY_PATH, --input-directory-path INPUT_DIRECTORY_PATH
                         Path to input directory
@@ -168,10 +177,13 @@ optional arguments:
                         Desired output directory
   -n DAG_NAME, --dag-name DAG_NAME
                         Desired DAG name [defaults to input directory name]
-  -u USER, --user USER  The user to be used in place of all ${user.name}
-                        [defaults to user who ran the conversion]
+  -u USER, --user USER  The user to be used in place of all ${user.name} [defaults to user who ran the conversion]
   -s START_DAYS_AGO, --start-days-ago START_DAYS_AGO
                         Desired DAG start as number of days ago
+  -x SCHEMA_VERSION, --schema-version SCHEMA_VERSION
+                        Desired Oozie all schema version.[1.0,0.4]
+  -skv SKIP_VALIDATION, --skip-validation SKIP_VALIDATION
+                        skip validation
   -v SCHEDULE_INTERVAL, --schedule-interval SCHEDULE_INTERVAL
                         Desired DAG schedule interval as number of days
   -d, --dot             Renders workflow files in DOT format
@@ -198,6 +210,66 @@ Airflow components - scheduler, webserver and workers - so that they can be impo
 
 Those libraries are in [o2a/o2a_libs](o2a/o2a_libs) folder and the easiest way to make them available to
 all the DAGs is to install them from [PyPi](https://pypi.org/project/o2a-lib/) via `pip install o2a-lib`.
+
+## Bulk workflow conversion
+
+If we wish to convert all jobs in a single go, we can use the setup_o2a_bulk.sh script to convert our workflows to DAGs, to use it, we basically just need to keep all our workflows in a single directory as shown below
+
+
+```
+<PARENT-DIR>/
+             |- workflow1
+                   |- workflow.xml.   - - Oozie workflow xml 
+                   |- configuration.properties
+                   |- job.properties
+             |- workflow2              
+                   |- workflow.xml    - Oozie workflow xml 
+                   |- configuration.properties
+                   |- job.properties
+                   |- ...             - additional folders required to be copied to HDFS
+```
+The setup_o2a_bulk.sh  will take care of setting up the workflow & it’s config files in the required input dir structure, which will be as shown below
+
+
+```
+[root@airflowdemonode01 o2a]# bash setup_o2a_bulk.sh -f ~/bulk_job
+[2025-04-25 14:22:39] [INFO] Starting conversion process for /root/bulk_job
+[2025-04-25 14:22:39] [INFO] Created directory structure in /root/bulk_job_CONVERTED
+[2025-04-25 14:22:39] [WARN] configuration.properties not found
+[2025-04-25 14:22:39] [INFO] Processed subworkflow action: hive2_action
+[2025-04-25 14:22:39] [WARN] configuration.properties not found
+[2025-04-25 14:22:39] [INFO] Processed shell action: sehaj_errors_sample
+[2025-04-25 14:22:39] [INFO] Setup completed for /root/bulk_job. You can now run ./run_o2a_bulk.sh to perform the conversion.
+[2025-04-25 14:22:39] [INFO] Log files are stored in: /root/bulk_job_CONVERTED/logs
+```
+```
+<APPLICATION>/
+             |- job.properties        - job properties that are used to run the job
+             |- hdfs                  - folder with application - should be copied to HDFS
+             |     |- workflow.xml    - Oozie workflow xml (1.0 schema)
+             |     |- ...             - additional folders required to be copied to HDFS
+             |- configuration.template.properties - template of configuration values used during conversion
+             |- configuration.properties          - generated properties for configuration values
+```
+
+after this structure is setup, we can start our conversion by using run_o2a_bulk.sh :-
+
+
+```
+[root@airflowdemonode01 o2a]# ./run_o2a_bulk.sh
+[2025-04-25 14:22:45] [INFO] Starting bulk conversion process
+[2025-04-25 14:22:45] [INFO] Converting shell action: sehaj_errors_sample
+[2025-04-25 14:22:45] [INFO] Input directory: /root/bulk_job_CONVERTED/shell_actions/sehaj_errors_sample
+[2025-04-25 14:22:45] [INFO] Output directory: /root/bulk_job_CONVERTED/output/shell_sehaj_errors_sample
+[2025-04-25T14:23:40.819+0530] {oozie_converter.py:173} INFO - Adding error handlers
+[2025-04-25T14:23:40.819+0530] {oozie_converter.py:155} INFO - Converting relations between tasks groups.
+[2025-04-25T14:23:40.819+0530] {oozie_converter.py:150} INFO - Converting dependencies.
+[2025-04-25T14:23:40.819+0530] {renderers.py:104} INFO - Saving to file: /root/bulk_job_CONVERTED/output/shell_sehaj_errors_sample/sehaj_errors_sample.py
+Fixing /root/bulk_job_CONVERTED/output/shell_sehaj_errors_sample/sehaj_errors_sample.py
+[2025-04-25 14:23:41] [INFO] Conversion successful for sehaj_errors_sample
+[2025-04-25 14:23:44] [INFO] Bulk conversion completed
+```
+After the conversion is completed you will get your DAG in the specified folder             (bulk_job_CONVERTED in this case)
 
 
 # Supported Oozie features
@@ -488,73 +560,6 @@ through which notifications will be sent.
 
 This is not supported. Currently notifications will be sent directly, without proxy.
 
-# Cloud execution environment for Oozie to Airflow conversion
-
-## Cloud environment setup
-
-An easy way of running the workflows of Oozie as well as running the oozie-to-airflow converted DAGs in
-Airflow is by using Cloud Composer and Dataproc in GCP. This the environment supported currently by the
-converter and one that it was heavily tested with. These services allow testing without much need for an
-on-premise setup. Here are some details about the environment that is supported:
-
-### Cloud Composer
-
-* composer-2.2.0-airflow-2.5.1
-* python version 3 (3.8.10)
-* machine n1-standard-1
-* node count: 3
-* Additional PyPi packages:
-    * sshtunnel==0.1.4
-
-### Cloud Dataproc Cluster with Oozie
-
-* n1-standard-2, 4 vCPU, 20 GB memory (! Minimum 16 GB RAM needed)
-* primary disk size, 50 GB
-* Image 1.3.29-debian9
-* Hadoop version
-* Init action: [oozie-5.2.sh](dataproc/oozie-5.2.sh)
-
-Those are the steps you should follow to set it up:
-
-1. Create a Dataproc cluster see [Creating Dataproc Cluster](#creating-dataproc-cluster) below
-1. Create a [Cloud Composer Environment](https://cloud.google.com/composer/docs/how-to/managing/creating#creating_a_new_environment)
-   with at least Airflow version 2.0 to test the Apache Airflow workflows.
-1. Set up all required [Airflow Connections](https://airflow.apache.org/howto/connection/index.html)
-   in Composer. This is required for things like `SSHOperator`.
-
-### Creating Dataproc cluster
-
-We prepared Dataproc [initialization action](https://cloud.google.com/dataproc/docs/concepts/configuring-clusters/init-actions)
-that allows to run Oozie 5.2.0 on Dataproc.
-
-Please upload [oozie-5.2.sh](dataproc/oozie-5.2.sh) to your GCS bucket and create cluster using following command:
-
-Note that you need at least 20GB RAM to run Oozie jobs on the cluster. The custom machine type below has enough RAM
-to handle oozie.
-
-```bash
-gcloud dataproc clusters create <CLUSTER_NAME> --region europe-west1 --subnet default --zone "" \
-     --single-node --master-machine-type custom-4-20480 --master-boot-disk-size 500 \
-     --image-version 1.3-deb9 --project <PROJECT_NAME> --initialization-actions 'gs://<BUCKET>/<FOLDER>/oozie-5.1.sh' \
-     --initialization-action-timeout=30m
-```
-
-**Note 1:** it might take ~20 minutes to create the cluster
-**Note 2:** the init-action works only with
-  [single-node cluster](https://cloud.google.com/dataproc/docs/concepts/configuring-clusters/single-node-clusters)
-  and Dataproc 1.3
-
-Once cluster is created, steps from [example map reduce job](dataproc/example-map-reduce-job.sh) can be
-run on master node to execute Oozie's example Map-Reduce job.
-
-Oozie is serving web UI on port 11000. To enable access to it please follow
-[official instructions](https://cloud.google.com/dataproc/docs/concepts/accessing/cluster-web-interfaces)
-on how to connect to the cluster web interfaces.
-
-List of jobs with their statuses can be also shown by issuing `oozie jobs` command on master node.
-
-More about testing the Oozie to Airflow conversion process can be found in
-[CONTRIBUTING.md](CONTRIBUTING.md#running-system-tests)
 
 # Examples
 
@@ -565,8 +570,6 @@ All examples can be found in the [examples](examples) directory.
 * [Email](#email-example)
 * [MapReduce](#mapreduce-example)
 * [FS](#fs-example)
-* [Java](#java-example)
-* [Pig](#pig-example)
 * [Shell](#shell-example)
 * [Spark](#spark-example)
 * [Sub-workflow](#sub-workflow-example)
@@ -823,67 +826,6 @@ The dirFiles are not supported in FSMapper.
 
 Issue in Github: [Add support for dirFiles in FsMapper](https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/80)
 
-## Java Example
-
-### Prerequisites
-
-Make sure to first copy `examples/fs/configuration.template.properties`, rename it as
-`configuration.properties` and fill in with configuration data.
-
-### Running
-
-The Java example can be run as:
-
-`o2a -i examples/java -o output/java`
-
-### Output
-In this example the output will be created in the `./output/java/` folder.
-
-The converted DAG uses the `DataProcHadoopOperator` in Airflow.
-
-### Known limitations
-
-1. Overriding action's Main class via `oozie.launcher.action.main.class` is not implemented.
-
-Issue in Github: [Override Java main class with property](https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/338)
-
-## Pig Example
-
-### Prerequisites
-
-Make sure to first copy `examples/pig/configuration.template.properties`, rename it as
-`configuration.properties` and fill in with configuration data.
-
-### Running
-
-The Pig example can be run as:
-
-`o2a -i examples/pig -o output/pig`
-
-### Output
-In this example the output will be created in the `./output/pig/` folder.
-
-The converted DAG uses the `DataProcPigOperator` in Airflow.
-
-### Known limitations
-**1. Configuration options**
-
-From the [Oozie documentation](https://oozie.apache.org/docs/5.2.0/WorkflowFunctionalSpec.html#a3.2.3_Pig_Action)
-(the strikethrough is from us):
-> Hadoop JobConf properties can be specified as part of
-> - ~~the config-default.xml or~~
-> - ~~JobConf XML file bundled with the workflow application or~~
-> - ~~\<global> tag in workflow definition or~~
-> - Inline pig action configuration.
-
-Currently the only supported way of configuring the pig action is with the
-inline action configuration, i.e. using the `<configuration>` tag in the workflow's XML file definition.
-
-Issues in Github:
-* [Add support for config-default.xml](https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/137)
-* [Add support for parameters section of the workflow.xml](https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/138)
-* [Handle global configuration properties](https://github.com/GoogleCloudPlatform/oozie-to-airflow/issues/134)
-
 
 ## Shell Example
 
@@ -902,8 +844,7 @@ The Shell example can be run as:
 In this example the output will be created in the `./output/shell/` folder.
 
 The converted DAG uses the `BashOperator` in Airflow, which executes the desired shell
-action with Pig by invoking `gcloud dataproc jobs submit pig --cluster=<cluster> --region=<region>
---execute 'sh <action> <args>'`.
+action.
 
 ### Known limitations
 
@@ -1056,7 +997,7 @@ The Hive example can be run as:
 ### Output
 In this example the output will be created in the `./output/hive/` folder.
 
-The converted DAG uses the `DataProcHiveOperator` in Airflow.
+The converted DAG uses the `HiveOperator` in Airflow.
 
 ### Known limitations
 
@@ -1077,7 +1018,7 @@ The Github issue for both problems: [Hive connection configuration and other ele
 
 The demo example contains several action and control nodes. The control
 nodes are `fork`, `join`, `decision`, `start`, `end`, and `kill`. As far as action
-nodes go, there are `fs`, `map-reduce`, and `pig`.
+nodes go, there are `fs` and `map-reduce`.
 
 Most of these are already supported, but when the program encounters a node it does
 not know how to parse, it will perform a sort of "skeleton transformation" -
