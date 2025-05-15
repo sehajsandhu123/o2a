@@ -25,7 +25,7 @@ with open("requirements.txt") as f:
 
 
 setup(
-    name=NAME,
+    name='o2a-acceldata',
     version="1.0.0",
     author="Sehaj Sandhu,Jarek Potiuk, Szymon Przedwojski, Kamil Breguła, Feng Lu, Cameron Moberg",
     author_email="sehaj@acceldata.io," "jarek.potiuk@polidea.com, szymon.przedwojski@polidea.com, kamil.bregula@polidea.com, fenglu@google.com, cjmoberg@google.com", 
