@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "o2a_lib"
-version = "2.0.1"
+version = "1.0.0"
 authors = [
+  { name="Sehaj Sandhu", email="sehaj@acceldata.io" },
   { name="Jarek Potiuk", email="jarek.potiuk@polidea.com" },
   { name="Szymon Przedwojski", email="szymon.przedwojski@polidea.com" },
   { name="Kamil Breguła", email="kamil.bregula@polidea.com" },

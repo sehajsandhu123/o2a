@@ -26,8 +26,8 @@ with open("requirements.txt") as f:
 
 setup(
     name=NAME,
-    version="2.0.1",
-    author="sehaj_@acceldata.io,Jarek Potiuk, Szymon Przedwojski, Kamil Breguła, Feng Lu, Cameron Moberg",
+    version="1.0.0",
+    author="Sehaj Sandhu,Jarek Potiuk, Szymon Przedwojski, Kamil Breguła, Feng Lu, Cameron Moberg",
     author_email="sehaj@acceldata.io," "jarek.potiuk@polidea.com, szymon.przedwojski@polidea.com, kamil.bregula@polidea.com, fenglu@google.com, cjmoberg@google.com", 
     description="Oozie To Airflow migration tool",
     long_description=LONG_DESCRIPTION,
