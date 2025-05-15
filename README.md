@@ -23,7 +23,7 @@
 A tool to easily convert between [Apache Oozie](http://oozie.apache.org/) workflows
 and [Apache Airflow](https://airflow.apache.org) workflows.
 
-The program targets Apache Airflow >= 2.x and Apache Oozie 1.0 XML schema.
+The program targets Apache Airflow >= 2.x and Apache Oozie 1.0,0.4 XML schema.
 
 If you want to contribute to the project, please take a look at [CONTRIBUTING.md](CONTRIBUTING.md)
 
@@ -58,16 +58,12 @@ If you want to contribute to the project, please take a look at [CONTRIBUTING.md
   - [Subworkflow DAGs must be placed in examples](#subworkflow-dags-must-be-placed-in-examples)
   - [EL functions support](#el-functions-support)
   - [Notification proxy is not supported](#notification-proxy-is-not-supported)
-- [Cloud execution environment for Oozie to Airflow conversion](#cloud-execution-environment-for-oozie-to-airflow-conversion)
-  - [Cloud environment setup](#cloud-environment-setup)
 - [Examples](#examples)
   - [EL Example](#el-example)
   - [SSH Example](#ssh-example)
   - [Email Example](#email-example)
   - [MapReduce Example](#mapreduce-example)
   - [FS Example](#fs-example)
-  - [Java Example](#java-example)
-  - [Pig Example](#pig-example)
   - [Shell Example](#shell-example)
   - [Spark Example](#spark-example)
   - [Sub-workflow Example](#sub-workflow-example)
