@@ -36,11 +36,12 @@ If you want to contribute to the project, please take a look at [CONTRIBUTING.md
 - [Background](#background)
 - [Running the Program](#running-the-program)
   - [Installing from PyPi](#installing-from-pypi)
+  - [Installing from Tarball](#installing-from-tarball)
   - [Installing from sources](#installing-from-sources)
   - [Running the conversion](#running-the-conversion)
   - [Structure of the application folder](#structure-of-the-application-folder)
   - [The o2a libraries](#the-o2a-libraries)
-  - [Bulk workflow conversion](#Bulk-workflow-conversion)
+  - [Bulk workflow conversion](#bulk-workflow-conversion)
 - [Supported Oozie features](#supported-oozie-features)
   - [Control nodes](#control-nodes)
   - [EL Functions](#el-functions)
@@ -107,6 +108,18 @@ You can install `o2a` from PyPi via `pip install o2a-acceldata`.
 source /usr/odp/3.2.3.3-3/airflow/bin/activate
 pip install acceldata-o2a
 pip install acceldata-o2a-lib
+pip install --upgrade wrapt
+```
+ After installation, the
+[o2a](bin/o2a) and [o2a-validate-workflows](bin/o2a-validate-workflows) should be available on your path.
+
+## Installing from Tarball
+
+You can also install `o2a` from it's release tarball links via `pip install https://mirror-link/tarball.tar.gz`.
+```
+source /usr/odp/3.2.3.3-3/airflow/bin/activate
+pip install https://mirror.odp.acceldata.dev/staging/acceldata_o2a-1.0.0.tar.gz
+pip install https://mirror.odp.acceldata.dev/staging/acceldata_o2a_lib-1.0.0.tar.gz
 pip install --upgrade wrapt
 ```
  After installation, the
