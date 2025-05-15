@@ -105,8 +105,8 @@ Note that you need Python >= 3.8 to run the converter.
 You can install `o2a` from PyPi via `pip install o2a-acceldata`.
 ```
 source /usr/odp/3.2.3.3-3/airflow/bin/activate
-pip install o2a-acceldata
-pip install o2a-lib-acceldata
+pip install acceldata-o2a
+pip install acceldata-o2a-lib
 pip install --upgrade wrapt
 ```
  After installation, the
